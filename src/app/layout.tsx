@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import StoicPixelBackground from "@/components/StoicPixelBackground";
 import VisitorTracker from "@/components/VisitorTracker";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import "../index.css";
+import { cn } from "@/lib/utils";
+
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://abhishekkkk.in"),
@@ -46,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className={cn("scroll-smooth", "font-sans")}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -64,7 +67,9 @@ export default function RootLayout({
       <body className="bg-[#f9f9f9] dark:bg-[#0d0d0e] text-[#1a1c1c] dark:text-[#f0f0f2] font-sans min-h-screen selection:bg-[#1a1c1c] selection:text-[#f9f9f9] dark:selection:bg-[#f0f0f2] dark:selection:text-[#0d0d0e]">
         <VisitorTracker />
         <StoicPixelBackground />
-        <div className="relative z-10">{children}</div>
+        <TooltipProvider>
+          <div className="relative z-10">{children}</div>
+        </TooltipProvider>
       </body>
     </html>
   );

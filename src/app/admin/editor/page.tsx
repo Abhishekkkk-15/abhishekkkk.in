@@ -32,6 +32,23 @@ import {
 import AdminBlogManager from "@/components/AdminBlogManager";
 import AdminNowTab from "@/components/AdminNowTab";
 import AdminAnalyticsTab from "@/components/AdminAnalyticsTab";
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  SidebarInset,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
 import type { IPortfolioData } from "@/models/Portfolio";
 import { useModeAnimation, ThemeAnimationType } from "react-theme-switch-animation";
 
@@ -307,130 +324,119 @@ export default function EditorPage() {
   const activeTabLabel = tabs.find((t) => t.id === activeTab)?.label || "profile";
 
   return (
-    <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 antialiased flex">
-      {/* SHADCN-STYLE LEFT SIDEBAR */}
-      <aside className="w-64 shrink-0 hidden md:flex flex-col bg-zinc-100/60 dark:bg-zinc-900/40 sticky top-0 h-screen">
-        {/* Sidebar Brand */}
-        <div className="h-14 px-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-md bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-900 flex items-center justify-center font-mono text-xs font-bold">
-              {(data.profile.shortName || "a")[0].toUpperCase()}
+    <SidebarProvider>
+      <Sidebar variant="inset" collapsible="icon">
+        <SidebarHeader className="px-3 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center font-mono text-xs font-bold">
+                {(data.profile.shortName || "a")[0].toUpperCase()}
+              </div>
+              <div className="flex flex-col group-data-[collapsible=icon]:hidden">
+                <span className="text-sm font-semibold tracking-tight leading-none">
+                  {data.profile.shortName || "abhishek"}
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  Portfolio CMS
+                </span>
+              </div>
             </div>
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold tracking-tight leading-none">
-                {data.profile.shortName || "abhishek"}
-              </span>
-              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                Portfolio CMS
-              </span>
-            </div>
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium group-data-[collapsible=icon]:hidden">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              Live
+            </span>
           </div>
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            Live
-          </span>
-        </div>
+        </SidebarHeader>
 
-        {/* Sidebar Navigation */}
-        <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-1">
-          <div className="px-2 py-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-            Content
-          </div>
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`w-full px-3 py-2 rounded-md text-sm flex items-center gap-2.5 transition-colors cursor-pointer ${
-                  isActive
-                    ? "bg-zinc-100 dark:bg-zinc-800/80 text-zinc-900 dark:text-zinc-50 font-medium"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-50 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/40"
-                }`}
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Content</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {tabs.map((tab) => {
+                  const Icon = tab.icon;
+                  return (
+                    <SidebarMenuItem key={tab.id}>
+                      <SidebarMenuButton
+                        isActive={activeTab === tab.id}
+                        onClick={() => setActiveTab(tab.id)}
+                        className="cursor-pointer"
+                      >
+                        <Icon className="size-4" />
+                        <span className="capitalize">{tab.label}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+
+        <SidebarFooter className="p-3 gap-1">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() => window.open("/", "_blank", "noopener,noreferrer")}
+                className="cursor-pointer"
               >
-                <Icon size={15} />
-                <span className="capitalize">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Sidebar Footer */}
-        <div className="p-3 flex flex-col gap-1">
-          <a
-            href="/"
-            target="_blank"
-            rel="noreferrer"
-            className="w-full px-3 py-2 rounded-md text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-50 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/40 flex items-center justify-between transition-colors"
-          >
-            <span>View Live Site</span>
-            <ExternalLink size={14} />
-          </a>
-          <div className="flex items-center gap-1 pt-1">
-            <button
+                <ExternalLink className="size-4" />
+                <span>View Live Site</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+          <div className="flex items-center gap-1 pt-1 group-data-[collapsible=icon]:flex-col">
+            <Button
               ref={themeToggleRef as any}
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={toggleSwitchTheme}
               aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-              className="flex-1 px-3 py-2 rounded-md text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-50 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/40 flex items-center gap-2 transition-colors cursor-pointer"
+              className="flex-1 justify-start gap-2 text-xs cursor-pointer group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center"
             >
-              {mounted && isDarkMode ? <Sun size={14} /> : <Moon size={14} />}
-              <span>{mounted && isDarkMode ? "Light" : "Dark"}</span>
-            </button>
-            <button
+              {mounted && isDarkMode ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
+              <span className="group-data-[collapsible=icon]:hidden">{mounted && isDarkMode ? "Light" : "Dark"}</span>
+            </Button>
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={handleLogout}
               title="Sign out of CMS"
-              className="px-3 py-2 rounded-md text-xs text-zinc-600 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="text-xs text-muted-foreground hover:text-destructive gap-1.5 cursor-pointer group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center"
             >
-              <LogOut size={14} />
-              <span>Logout</span>
-            </button>
+              <LogOut className="size-3.5" />
+              <span className="group-data-[collapsible=icon]:hidden">Logout</span>
+            </Button>
           </div>
-        </div>
-      </aside>
+        </SidebarFooter>
+      </Sidebar>
 
-      {/* RIGHT CONTENT SHELL */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Utility Bar */}
-        <header className="sticky top-0 z-40 h-14 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-sm min-w-0">
-            <span className="text-zinc-500 dark:text-zinc-400 hidden sm:inline">
+      <SidebarInset className="h-screen overflow-y-auto border-l border-border">
+        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background/80 backdrop-blur-md px-4 sm:px-6">
+          <div className="flex items-center gap-2 min-w-0">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+            <span className="text-sm text-muted-foreground hidden sm:inline">
               Dashboard
             </span>
-            <span className="text-zinc-400 dark:text-zinc-600 hidden sm:inline">
-              /
-            </span>
-            <span className="font-medium capitalize truncate">
+            <span className="text-muted-foreground hidden sm:inline">/</span>
+            <span className="text-sm font-medium capitalize truncate">
               {activeTabLabel}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Mobile Tab Select */}
-            <select
-              value={activeTab}
-              onChange={(e) => setActiveTab(e.target.value as TabKey)}
-              className="md:hidden h-8 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2 text-xs font-medium"
-            >
-              {tabs.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="h-8 px-3.5 rounded-md bg-zinc-900 dark:bg-zinc-50 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-zinc-50 dark:text-zinc-900 text-xs font-medium transition-colors flex items-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-xs"
-            >
-              <Save size={13} />
-              <span>{saving ? "Saving..." : "Save Changes"}</span>
-            </button>
-          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleSave}
+            disabled={saving}
+            className="gap-1.5 cursor-pointer"
+          >
+            <Save className="size-3.5" />
+            <span>{saving ? "Saving..." : "Save Changes"}</span>
+          </Button>
         </header>
 
         {/* Status Notification */}
@@ -1423,7 +1429,7 @@ export default function EditorPage() {
         {activeTab === "analytics" && <AdminAnalyticsTab />}
 
       </main>
-      </div>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
