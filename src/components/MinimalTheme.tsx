@@ -199,12 +199,12 @@ export default function MinimalTheme({
                   {name}
                 </h1>
                 
-                <p className="font-serif text-lg sm:text-[1.125rem] text-[#1a1c1c] dark:text-[#f0f0f2] leading-relaxed">
+                <p className="text-sm text-[#5e5e5e] dark:text-[#9e9ea6] leading-relaxed">
                   {profile?.headline ? (
                     profile.headline.toLowerCase()
                   ) : (
                     <>
-                      i do <strong className="font-semibold text-black dark:text-white">applied ai &amp; systems engineering</strong>, &amp; build the <strong className="font-semibold text-black dark:text-white">autonomous agents &amp; inference runtimes</strong> that serve them.
+                      applied ai &amp; systems engineering — autonomous agents &amp; inference runtimes.
                     </>
                   )}
                 </p>
@@ -212,11 +212,6 @@ export default function MinimalTheme({
 
               {/* Persona Ethos Paragraphs */}
               <div className="flex flex-col gap-3.5 text-[#5e5e5e] dark:text-[#9e9ea6] text-[0.9375rem] leading-relaxed">
-                {profile?.tagline && (
-                  <p className="font-mono text-xs text-[#1a1c1c] dark:text-[#f0f0f2]">
-                    {profile.tagline}
-                  </p>
-                )}
                 {profile?.bioParagraph1 ? (
                   <p>{profile.bioParagraph1}</p>
                 ) : (
