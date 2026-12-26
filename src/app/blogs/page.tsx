@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connectToDatabase } from "@/lib/mongodb";
 import { BlogPost } from "@/models/BlogPost";
+
+export const metadata: Metadata = {
+  title: "Writing",
+  description: "Notes, architecture, and thoughts on systems and AI.",
+};
 
 export const dynamic = "force-dynamic";
 

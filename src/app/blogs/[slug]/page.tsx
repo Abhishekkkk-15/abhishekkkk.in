@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -5,6 +6,44 @@ import { BlogPost } from "@/models/BlogPost";
 import MarkdownContent from "@/components/MarkdownContent";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Promise<Metadata> {
+  await connectToDatabase();
+  const post: any = await BlogPost.findOne({
+    slug: params.slug,
+    published: true,
+  })
+    .select("title excerpt coverImage createdAt")
+    .lean();
+
+  if (!post) {
+    return { title: "Post Not Found" };
+  }
+
+  return {
+    title: post.title,
+    description: post.excerpt || undefined,
+    openGraph: {
+      type: "article",
+      title: post.title,
+      description: post.excerpt || undefined,
+      publishedTime: post.createdAt
+        ? new Date(post.createdAt).toISOString()
+        : undefined,
+      images: post.coverImage ? [post.coverImage] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt || undefined,
+      images: post.coverImage ? [post.coverImage] : undefined,
+    },
+  };
+}
 
 function getReadingTime(content: string): string {
   const text = content.replace(/<[^>]+>/g, " ").trim();

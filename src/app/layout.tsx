@@ -3,9 +3,37 @@ import StoicPixelBackground from "@/components/StoicPixelBackground";
 import "../index.css";
 
 export const metadata: Metadata = {
-  title: "Abhishek Jangid — Applied AI & Systems Engineer",
+  metadataBase: new URL("https://abhishekkkk.in"),
+  title: {
+    default: "Abhishek Jangid — Applied AI & Systems Engineer",
+    template: "%s — Abhishek Jangid",
+  },
   description:
     "Applied AI Engineer & Systems Developer building autonomous AI systems, developer tooling, and scalable backend infrastructure.",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://abhishekkkk.in",
+    siteName: "Abhishek Jangid",
+    title: "Abhishek Jangid — Applied AI & Systems Engineer",
+    description:
+      "Applied AI Engineer & Systems Developer building autonomous AI systems, developer tooling, and scalable backend infrastructure.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Abhishek Jangid — Applied AI & Systems Engineer",
+    description:
+      "Applied AI Engineer & Systems Developer building autonomous AI systems, developer tooling, and scalable backend infrastructure.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  alternates: {
+    types: {
+      "application/rss+xml": "/blogs/rss.xml",
+    },
+  },
   icons: {
     icon: "/favicon.png",
   },
