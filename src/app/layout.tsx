@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import StoicPixelBackground from "@/components/StoicPixelBackground";
 import "../index.css";
 
 export const metadata: Metadata = {
@@ -32,7 +33,8 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-[#f9f9f9] dark:bg-[#0d0d0e] text-[#1a1c1c] dark:text-[#f0f0f2] font-sans min-h-screen selection:bg-[#1a1c1c] selection:text-[#f9f9f9] dark:selection:bg-[#f0f0f2] dark:selection:text-[#0d0d0e]">
-        {children}
+        <StoicPixelBackground />
+        <div className="relative z-10">{children}</div>
       </body>
     </html>
   );
