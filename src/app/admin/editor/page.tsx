@@ -295,124 +295,157 @@ export default function EditorPage() {
     { id: "security", label: "security", icon: ShieldCheck },
   ];
 
+  const activeTabLabel = tabs.find((t) => t.id === activeTab)?.label || "profile";
+
   return (
-    <div className="min-h-screen bg-[#f9f9f9] dark:bg-[#0d0d0e] text-[#1a1c1c] dark:text-[#f0f0f2] antialiased transition-colors duration-200">
-      
-      {/* Sticky Editorial Header */}
-      <header className="sticky top-0 z-40 bg-[#f9f9f9]/90 dark:bg-[#0d0d0e]/90 backdrop-blur-xl border-b border-[#E5E5E5] dark:border-[#26262a] transition-colors">
-        <div className="max-w-5xl mx-auto px-6 h-14 sm:h-16 flex items-center justify-between">
-          {/* Brand & Status */}
-          <div className="flex items-center gap-3">
-            <a
-              href="/"
-              className="font-mono text-xs font-semibold text-[#1a1c1c] dark:text-[#f0f0f2] lowercase tracking-tight hover:underline"
-            >
-              {data.profile.shortName || "abhishek"}
-            </a>
-            <span className="font-mono text-xs text-[#5e5e5e] dark:text-[#9e9ea6]">/</span>
-            <span className="font-mono text-xs text-[#5e5e5e] dark:text-[#9e9ea6] lowercase">
-              cms editor
-            </span>
-            <div className="hidden sm:flex items-center gap-1.5 ml-2 px-2 py-0.5 rounded-full bg-[#10B981]/10 text-[#10B981] font-mono text-[10px]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
-              <span>live</span>
+    <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 antialiased flex">
+      {/* SHADCN-STYLE LEFT SIDEBAR */}
+      <aside className="w-64 shrink-0 hidden md:flex flex-col bg-zinc-100/60 dark:bg-zinc-900/40 sticky top-0 h-screen">
+        {/* Sidebar Brand */}
+        <div className="h-14 px-4 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-6 h-6 rounded-md bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-900 flex items-center justify-center font-mono text-xs font-bold">
+              {(data.profile.shortName || "a")[0].toUpperCase()}
+            </div>
+            <div className="flex flex-col">
+              <span className="text-sm font-semibold tracking-tight leading-none">
+                {data.profile.shortName || "abhishek"}
+              </span>
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Portfolio CMS
+              </span>
             </div>
           </div>
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            Live
+          </span>
+        </div>
 
-          {/* Action Controls */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Dark Mode Toggle */}
+        {/* Sidebar Navigation */}
+        <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-1">
+          <div className="px-2 py-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+            Content
+          </div>
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`w-full px-3 py-2 rounded-md text-sm flex items-center gap-2.5 transition-colors cursor-pointer ${
+                  isActive
+                    ? "bg-zinc-100 dark:bg-zinc-800/80 text-zinc-900 dark:text-zinc-50 font-medium"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-50 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/40"
+                }`}
+              >
+                <Icon size={15} />
+                <span className="capitalize">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Sidebar Footer */}
+        <div className="p-3 flex flex-col gap-1">
+          <a
+            href="/"
+            target="_blank"
+            rel="noreferrer"
+            className="w-full px-3 py-2 rounded-md text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-50 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/40 flex items-center justify-between transition-colors"
+          >
+            <span>View Live Site</span>
+            <ExternalLink size={14} />
+          </a>
+          <div className="flex items-center gap-1 pt-1">
             <button
               ref={themeToggleRef as any}
               type="button"
               onClick={toggleSwitchTheme}
               aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#1a1c1c] dark:text-[#f0f0f2] hover:bg-[#E5E5E5]/60 dark:hover:bg-[#26262a] transition-colors cursor-pointer"
+              className="flex-1 px-3 py-2 rounded-md text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-50 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/40 flex items-center gap-2 transition-colors cursor-pointer"
             >
-              {mounted && isDarkMode ? <Sun size={15} /> : <Moon size={15} />}
+              {mounted && isDarkMode ? <Sun size={14} /> : <Moon size={14} />}
+              <span>{mounted && isDarkMode ? "Light" : "Dark"}</span>
             </button>
-
-            {/* View Site External Link */}
-            <a
-              href="/"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1 font-mono text-xs text-[#5e5e5e] dark:text-[#9e9ea6] hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] px-2.5 py-1.5 rounded-md hover:bg-[#E5E5E5]/50 dark:hover:bg-[#26262a]/50 transition-colors"
-            >
-              <span>view site</span>
-              <ExternalLink size={12} />
-            </a>
-
-            {/* Save Changes Button */}
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="bg-[#1a1c1c] dark:bg-[#f0f0f2] hover:bg-black dark:hover:bg-white text-[#f9f9f9] dark:text-[#0d0d0e] font-mono text-xs px-3.5 py-1.5 rounded-full font-medium transition-all duration-150 flex items-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-2xs"
-            >
-              <Save size={13} />
-              <span>{saving ? "saving..." : "save changes"}</span>
-            </button>
-
-            {/* Logout */}
             <button
               type="button"
               onClick={handleLogout}
               title="Sign out of CMS"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#5e5e5e] dark:text-[#9e9ea6] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+              className="px-3 py-2 rounded-md text-xs text-zinc-600 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <LogOut size={15} />
+              <LogOut size={14} />
+              <span>Logout</span>
             </button>
           </div>
         </div>
+      </aside>
 
-        {/* Horizontal Navigation Sub-bar */}
-        <div className="max-w-5xl mx-auto px-6 overflow-x-auto scrollbar-none border-t border-[#E5E5E5]/60 dark:border-[#26262a]/60">
-          <nav className="flex items-center gap-1 py-2">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-full font-mono text-xs lowercase flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? "bg-[#1a1c1c] dark:bg-[#f0f0f2] text-[#f9f9f9] dark:text-[#0d0d0e] font-medium shadow-2xs"
-                      : "text-[#5e5e5e] dark:text-[#9e9ea6] hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] hover:bg-[#E5E5E5]/50 dark:hover:bg-[#26262a]/50"
-                  }`}
-                >
-                  <Icon size={12} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-      </header>
-
-      {/* Floating Status Notification */}
-      {statusMessage && (
-        <div className="max-w-5xl mx-auto px-6 pt-4">
-          <div
-            className={`p-3 rounded-lg text-xs font-mono flex items-center gap-2 border transition-all ${
-              statusMessage.type === "success"
-                ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 text-emerald-800 dark:text-emerald-300"
-                : "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900/50 text-red-800 dark:text-red-300"
-            }`}
-          >
-            {statusMessage.type === "success" ? (
-              <CheckCircle2 size={15} className="shrink-0" />
-            ) : (
-              <AlertCircle size={15} className="shrink-0" />
-            )}
-            <span>{statusMessage.text}</span>
+      {/* RIGHT CONTENT SHELL */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Utility Bar */}
+        <header className="sticky top-0 z-40 h-14 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-sm min-w-0">
+            <span className="text-zinc-500 dark:text-zinc-400 hidden sm:inline">
+              Dashboard
+            </span>
+            <span className="text-zinc-400 dark:text-zinc-600 hidden sm:inline">
+              /
+            </span>
+            <span className="font-medium capitalize truncate">
+              {activeTabLabel}
+            </span>
           </div>
-        </div>
-      )}
 
-      {/* Main Content Area */}
-      <main className="max-w-5xl mx-auto px-6 py-8">
+          <div className="flex items-center gap-2">
+            {/* Mobile Tab Select */}
+            <select
+              value={activeTab}
+              onChange={(e) => setActiveTab(e.target.value as TabKey)}
+              className="md:hidden h-8 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2 text-xs font-medium"
+            >
+              {tabs.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="h-8 px-3.5 rounded-md bg-zinc-900 dark:bg-zinc-50 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-zinc-50 dark:text-zinc-900 text-xs font-medium transition-colors flex items-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-xs"
+            >
+              <Save size={13} />
+              <span>{saving ? "Saving..." : "Save Changes"}</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Status Notification */}
+        {statusMessage && (
+          <div className="w-full px-6 sm:px-10 pt-4">
+            <div
+              className={`p-3 rounded-md text-xs flex items-center gap-2 border ${
+                statusMessage.type === "success"
+                  ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 text-emerald-800 dark:text-emerald-300"
+                  : "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900/50 text-red-800 dark:text-red-300"
+              }`}
+            >
+              {statusMessage.type === "success" ? (
+                <CheckCircle2 size={15} className="shrink-0" />
+              ) : (
+                <AlertCircle size={15} className="shrink-0" />
+              )}
+              <span>{statusMessage.text}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Main Content Area */}
+        <main className="flex-1 w-full px-6 sm:px-10 py-6 sm:py-8">
         
         {/* ========================================================= */}
         {/* TAB 1: PROFILE & BIO                                     */}
@@ -428,7 +461,7 @@ export default function EditorPage() {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-[#141416] border border-[#E5E5E5] dark:border-[#26262a] rounded-xl p-6 sm:p-8 space-y-6 shadow-2xs">
+            <div className="bg-transparent p-6 sm:p-8 space-y-6 shadow-2xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 font-mono text-xs">
                 {/* Full Name */}
                 <div className="space-y-1.5">
@@ -779,7 +812,7 @@ export default function EditorPage() {
               {data.experience.map((item, index) => (
                 <div
                   key={index}
-                  className="bg-white dark:bg-[#141416] border border-[#E5E5E5] dark:border-[#26262a] rounded-xl p-6 relative space-y-4 transition-colors shadow-2xs"
+                  className="bg-transparent p-6 relative space-y-4 transition-colors shadow-2xs"
                 >
                   <div className="flex items-center justify-between border-b border-[#E5E5E5]/60 dark:border-[#26262a]/60 pb-3">
                     <span className="font-mono text-xs text-[#5e5e5e] dark:text-[#9e9ea6] lowercase">
@@ -1203,7 +1236,7 @@ export default function EditorPage() {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-[#141416] border border-[#E5E5E5] dark:border-[#26262a] rounded-xl p-6 sm:p-8 space-y-6 shadow-2xs">
+            <div className="bg-transparent p-6 sm:p-8 space-y-6 shadow-2xs">
               <div className="flex items-center gap-2 p-3 rounded-lg bg-[#f9f9f9] dark:bg-[#19191c] border border-[#E5E5E5] dark:border-[#26262a] font-mono text-xs">
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
                 <span className="text-[#5e5e5e] dark:text-[#9e9ea6]">connected account:</span>
@@ -1296,7 +1329,7 @@ export default function EditorPage() {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-[#141416] border border-[#E5E5E5] dark:border-[#26262a] rounded-xl p-6 sm:p-8 shadow-2xs">
+            <div className="bg-transparent p-6 sm:p-8 shadow-2xs">
               {/* Password Change Form */}
               <form onSubmit={handleChangePassword} className="space-y-4">
                 <div className="flex items-center gap-2 text-xs font-mono font-medium text-[#1a1c1c] dark:text-[#f0f0f2] lowercase">
@@ -1377,12 +1410,7 @@ export default function EditorPage() {
         )}
 
       </main>
-
-      {/* Footer */}
-      <footer className="max-w-5xl mx-auto px-6 py-10 border-t border-[#E5E5E5]/60 dark:border-[#26262a]/60 text-center font-mono text-xs text-[#5e5e5e] dark:text-[#9e9ea6] lowercase">
-        <span>portfolio cms // minimal editorial editor // © {new Date().getFullYear()}</span>
-      </footer>
-
+      </div>
     </div>
   );
 }
