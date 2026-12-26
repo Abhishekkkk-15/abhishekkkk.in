@@ -293,6 +293,13 @@ export default function MinimalTheme({
                 >
                   writing ↗
                 </a>
+                <span className="text-[#dadada] dark:text-[#26262a] select-none">/</span>
+                <a
+                  className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors"
+                  href="/now"
+                >
+                  now ↗
+                </a>
               </div>
             </section>
 

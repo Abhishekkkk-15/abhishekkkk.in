@@ -26,12 +26,16 @@ import {
   X,
   Edit3,
   FileText,
+  Clock,
+  BarChart3,
 } from "lucide-react";
 import AdminBlogManager from "@/components/AdminBlogManager";
+import AdminNowTab from "@/components/AdminNowTab";
+import AdminAnalyticsTab from "@/components/AdminAnalyticsTab";
 import type { IPortfolioData } from "@/models/Portfolio";
 import { useModeAnimation, ThemeAnimationType } from "react-theme-switch-animation";
 
-type TabKey = "profile" | "experience" | "projects" | "blogs" | "activity" | "security";
+type TabKey = "profile" | "experience" | "projects" | "blogs" | "now" | "activity" | "analytics" | "security";
 
 export default function EditorPage() {
   const router = useRouter();
@@ -294,7 +298,9 @@ export default function EditorPage() {
     { id: "experience", label: "trajectory", icon: Briefcase },
     { id: "projects", label: "projects & engines", icon: FolderGit2 },
     { id: "blogs", label: "blogs", icon: FileText },
+    { id: "now", label: "now page", icon: Clock },
     { id: "activity", label: "github activity", icon: GitCommit },
+    { id: "analytics", label: "analytics", icon: BarChart3 },
     { id: "security", label: "security", icon: ShieldCheck },
   ];
 
@@ -1413,6 +1419,8 @@ export default function EditorPage() {
         )}
 
         {activeTab === "blogs" && <AdminBlogManager />}
+        {activeTab === "now" && <AdminNowTab />}
+        {activeTab === "analytics" && <AdminAnalyticsTab />}
 
       </main>
       </div>
