@@ -154,67 +154,36 @@ export default function MinimalTheme({
   return (
     <div className="w-full min-h-screen text-[#1a1c1c] dark:text-[#f0f0f2] font-sans antialiased selection:bg-[#1a1c1c] selection:text-[#f9f9f9] dark:selection:bg-[#f0f0f2] dark:selection:text-[#0d0d0e] transition-colors duration-200">
       
-      {/* FIXED MINIMAL HEADER (Transitions to a more compact bar on scroll) */}
-      <header
-        className={`fixed top-0 w-full z-50 backdrop-blur-xl transition-all duration-300 ease-in-out ${
-          isScrolled
-            ? "bg-[#f9f9f9]/90 dark:bg-[#0d0d0e]/90 border-b border-[#E5E5E5]/80 dark:border-[#26262a]/80 shadow-2xs"
-            : "bg-[#f9f9f9]/85 dark:bg-[#0d0d0e]/85 border-b border-transparent"
-        }`}
+      {/* FLOATING THEME SWITCHER */}
+      <button
+        ref={themeToggleRef as any}
+        id="theme-toggle"
+        type="button"
+        onClick={toggleSwitchTheme}
+        aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+        title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+        className="fixed bottom-5 right-5 z-50 w-9 h-9 rounded-full bg-[#f9f9f9]/85 dark:bg-[#0d0d0e]/85 backdrop-blur-md border border-[#E5E5E5] dark:border-[#26262a] shadow-sm flex items-center justify-center text-[#1a1c1c] dark:text-[#f0f0f2] hover:bg-[#f3f3f4] dark:hover:bg-[#1e1e22] transition-all duration-300 cursor-pointer overflow-hidden"
       >
-        <div
-          className={`max-w-[680px] mx-auto px-6 flex items-center justify-between transition-all duration-300 ease-in-out ${
-            isScrolled ? "h-11 sm:h-12" : "h-16"
-          }`}
-        >
-          {/* Brandmark */}
-          <div className="flex items-center gap-3">
-            <a
-              href="#hero"
-              className={`font-mono font-medium tracking-tight text-[#1a1c1c] dark:text-[#f0f0f2] lowercase hover:text-black dark:hover:text-white transition-all duration-300 ${
-                isScrolled ? "text-[11px]" : "text-xs"
-              }`}
-            >
-              {shortName}
-            </a>
-          </div>
-
-          {/* Right Controls: Dark/Light Mode Toggle */}
-          <div className="flex items-center gap-3">
-            <button
-              ref={themeToggleRef as any}
-              id="theme-toggle"
-              type="button"
-              onClick={toggleSwitchTheme}
-              aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-              title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-              className={`rounded-full flex items-center justify-center text-[#1a1c1c] dark:text-[#f0f0f2] hover:bg-[#f3f3f4] dark:hover:bg-[#1e1e22] transition-all duration-300 cursor-pointer overflow-hidden ${
-                isScrolled ? "w-7 h-7" : "w-8 h-8"
-              }`}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={isDarkMode ? "dark" : "light"}
-                  initial={{ opacity: 0, rotate: -40, scale: 0.75 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 40, scale: 0.75 }}
-                  transition={{ duration: 0.22, ease: "easeOut" }}
-                  className="flex items-center justify-center"
-                >
-                  {mounted && isDarkMode ? (
-                    <Sun size={isScrolled ? 13.5 : 15} className="text-[#f0f0f2]" />
-                  ) : (
-                    <Moon size={isScrolled ? 13.5 : 15} className="text-[#1a1c1c]" />
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </button>
-          </div>
-        </div>
-      </header>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={isDarkMode ? "dark" : "light"}
+            initial={{ opacity: 0, rotate: -40, scale: 0.75 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={{ opacity: 0, rotate: 40, scale: 0.75 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="flex items-center justify-center"
+          >
+            {mounted && isDarkMode ? (
+              <Sun size={15} className="text-[#f0f0f2]" />
+            ) : (
+              <Moon size={15} className="text-[#1a1c1c]" />
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </button>
 
       {/* MAIN CONTAINER (Constrained to 680px editorial mono layout) */}
-      <main className="w-full pt-16 min-h-[calc(100vh-140px)]" id="hero">
+      <main className="w-full pt-8 min-h-[calc(100vh-140px)]" id="hero">
         <div className="max-w-[680px] mx-auto px-6">
           <div className="flex flex-col w-full pb-16">
 
