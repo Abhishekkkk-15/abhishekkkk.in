@@ -9,13 +9,68 @@ const BAYER_4X4 = [
   [15, 7, 13, 5],
 ];
 
-interface Star {
+interface Segment {
   x: number;
   y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  maxLife: number;
+}
+
+interface Koi {
+  x: number;
+  y: number;
+  angle: number;
+  baseSpeed: number;
+  speed: number;
+  turnSpeed: number;
+  phase: number;
+  scale: number;
+  targetAngle: number;
+  retargetTimer: number;
+  spine: Segment[];
+  segLen: number;
+  // Deterministic Kohaku/Sanke spot pattern per segment
+  spots: number[];
+}
+
+interface Ripple {
+  x: number;
+  y: number;
+  r: number;
+  maxR: number;
+  alpha: number;
+}
+
+const SPINE_COUNT = 20;
+
+function createKoi(
+  x: number,
+  y: number,
+  angle: number,
+  baseSpeed: number,
+  scale: number,
+  phase: number,
+  spots: number[]
+): Koi {
+  const segLen = 3.2 * scale;
+  const spine: Segment[] = Array.from({ length: SPINE_COUNT }, (_, i) => ({
+    x: x - Math.cos(angle) * i * segLen,
+    y: y - Math.sin(angle) * i * segLen,
+  }));
+
+  return {
+    x,
+    y,
+    angle,
+    baseSpeed,
+    speed: baseSpeed,
+    turnSpeed: 0.014,
+    phase,
+    scale,
+    targetAngle: angle,
+    retargetTimer: 120,
+    spine,
+    segLen,
+    spots,
+  };
 }
 
 export default function StoicPixelBackground() {
@@ -27,7 +82,7 @@ export default function StoicPixelBackground() {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    const PIXEL_SCALE = 3;
+    const PIXEL_SCALE = 2;
     let width = 0;
     let height = 0;
     let animId = 0;
@@ -37,41 +92,15 @@ export default function StoicPixelBackground() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    let targetMouseX = 0;
-    let targetMouseY = 0;
-    let mouseX = 0;
-    let mouseY = 0;
-    let scrollY = window.scrollY;
-
-    const stars: Star[] = Array.from({ length: 36 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.00025,
-      vy: -0.00015 - Math.random() * 0.00025,
-      life: Math.random() * 400,
-      maxLife: 300 + Math.random() * 300,
-    }));
-
     const resize = () => {
-      width = Math.max(160, Math.floor(window.innerWidth / PIXEL_SCALE));
-      height = Math.max(120, Math.floor(window.innerHeight / PIXEL_SCALE));
+      width = Math.max(240, Math.floor(window.innerWidth / PIXEL_SCALE));
+      height = Math.max(180, Math.floor(window.innerHeight / PIXEL_SCALE));
       canvas.width = width;
       canvas.height = height;
     };
 
     resize();
     window.addEventListener("resize", resize);
-
-    const onMouseMove = (e: MouseEvent) => {
-      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
-    };
-    const onScroll = () => {
-      scrollY = window.scrollY;
-    };
-
-    window.addEventListener("mousemove", onMouseMove, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
 
     const themeObserver = new MutationObserver(() => {
       isDark = document.documentElement.classList.contains("dark");
@@ -81,63 +110,54 @@ export default function StoicPixelBackground() {
       attributeFilter: ["class"],
     });
 
-    const project3D = (
-      x: number,
-      y: number,
-      z: number,
-      cx: number,
-      cy: number,
-      fov: number
-    ) => {
-      const scale = fov / (fov + z);
-      return {
-        px: cx + x * scale,
-        py: cy + y * scale,
-        z,
-      };
+    const kois: Koi[] = [
+      createKoi(
+        width * 0.35,
+        height * 0.45,
+        0.4,
+        0.52,
+        1.05,
+        0,
+        [1, 1, 0.9, 0.5, 0.5, 0.95, 1, 0.95, 0.5, 0.5, 0.85, 0.9, 0.5, 0.5, 0.8, 0.5, 0.5, 0.5, 0.5, 0.5]
+      ),
+      createKoi(
+        width * 0.68,
+        height * 0.65,
+        -2.4,
+        0.42,
+        0.82,
+        Math.PI,
+        [0.9, 1, 0.5, 0.5, 0.95, 1, 0.5, 0.5, 0.5, 0.9, 0.95, 0.5, 0.5, 0.85, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+      ),
+    ];
+
+    const ripples: Ripple[] = [];
+    let frameCount = 0;
+
+    let pointerX: number | null = null;
+    let pointerY: number | null = null;
+    let pointerActiveUntil = 0;
+
+    const onClick = (e: MouseEvent) => {
+      const cx = e.clientX / PIXEL_SCALE;
+      const cy = e.clientY / PIXEL_SCALE;
+      pointerX = cx;
+      pointerY = cy;
+      pointerActiveUntil = performance.now() + 4500;
+      ripples.push({
+        x: cx,
+        y: cy,
+        r: 3,
+        maxR: 42,
+        alpha: 0.78,
+      });
     };
 
-    const rotateXYZ = (
-      x: number,
-      y: number,
-      z: number,
-      rx: number,
-      ry: number,
-      rz: number
-    ) => {
-      // Rotate X
-      const cosX = Math.cos(rx);
-      const sinX = Math.sin(rx);
-      const y1 = y * cosX - z * sinX;
-      const z1 = y * sinX + z * cosX;
+    window.addEventListener("click", onClick, { passive: true });
 
-      // Rotate Y
-      const cosY = Math.cos(ry);
-      const sinY = Math.sin(ry);
-      const x2 = x * cosY + z1 * sinY;
-      const z2 = -x * sinY + z1 * cosY;
-
-      // Rotate Z
-      const cosZ = Math.cos(rz);
-      const sinZ = Math.sin(rz);
-      const x3 = x2 * cosZ - y1 * sinZ;
-      const y3 = x2 * sinZ + y1 * cosZ;
-
-      return { x: x3, y: y3, z: z2 };
-    };
-
-    const render = (time: number) => {
-      const t = prefersReducedMotion ? 0 : time * 0.00045;
-
-      mouseX += (targetMouseX - mouseX) * 0.04;
-      mouseY += (targetMouseY - mouseY) * 0.04;
-
+    const render = () => {
+      frameCount++;
       const buf = new Float32Array(width * height);
-      const cx = width * 0.5 + mouseX * 8;
-      const cy = height * 0.5 + mouseY * 6;
-      const baseRadius = Math.min(width, height) * 0.34;
-      const fov = baseRadius * 3.2;
-      const scrollTilt = scrollY * 0.00035;
 
       const plot = (px: number, py: number, intensity: number) => {
         const ix = Math.round(px);
@@ -149,111 +169,203 @@ export default function StoicPixelBackground() {
         }
       };
 
-      // 1. Central Stoic Core (dithered sphere)
-      const coreRadius = baseRadius * 0.22;
-      const coreR2 = coreRadius * coreRadius;
-      const minCoreX = Math.max(0, Math.floor(cx - coreRadius));
-      const maxCoreX = Math.min(width - 1, Math.ceil(cx + coreRadius));
-      const minCoreY = Math.max(0, Math.floor(cy - coreRadius));
-      const maxCoreY = Math.min(height - 1, Math.ceil(cy + coreRadius));
-
-      const pulse = 0.88 + Math.sin(t * 2.5) * 0.12;
-      for (let py = minCoreY; py <= maxCoreY; py++) {
-        for (let px = minCoreX; px <= maxCoreX; px++) {
-          const dx = px - cx;
-          const dy = py - cy;
-          const d2 = dx * dx + dy * dy;
-          if (d2 <= coreR2) {
-            const nz = Math.sqrt(coreR2 - d2) / coreRadius;
-            // Top-left directional light
-            const light = Math.max(
-              0.08,
-              (-dx * 0.45 - dy * 0.55 + nz * coreRadius * 0.7) / coreRadius
-            );
-            plot(px, py, light * 0.85 * pulse);
+      const drawDisc = (
+        cx: number,
+        cy: number,
+        radius: number,
+        intensity: number
+      ) => {
+        const r2 = radius * radius;
+        const minX = Math.floor(cx - radius);
+        const maxX = Math.ceil(cx + radius);
+        const minY = Math.floor(cy - radius);
+        const maxY = Math.ceil(cy + radius);
+        for (let py = minY; py <= maxY; py++) {
+          for (let px = minX; px <= maxX; px++) {
+            const dx = px - cx;
+            const dy = py - cy;
+            const d2 = dx * dx + dy * dy;
+            if (d2 <= r2) {
+              const distNorm = Math.sqrt(d2) / (radius + 0.001);
+              // 3-tone stepped shading for 3D volume
+              const shade =
+                distNorm < 0.45 ? 1.0 : distNorm < 0.78 ? 0.72 : 0.45;
+              plot(px, py, intensity * shade);
+            }
           }
         }
-      }
+      };
 
-      // 2. Three interlocking Armillary Rings
-      const rings = [
-        {
-          r: baseRadius * 0.62,
-          rx: 0.9 + t * 0.6 + scrollTilt,
-          ry: t * 0.9 + mouseX * 0.25,
-          rz: 0.4 - t * 0.3,
-          steps: 220,
-          ticks: 12,
-        },
-        {
-          r: baseRadius * 0.84,
-          rx: -0.55 - t * 0.45 + mouseY * 0.2,
-          ry: 1.1 - t * 0.7 + scrollTilt * 0.8,
-          rz: -0.3 + t * 0.4,
-          steps: 280,
-          ticks: 16,
-        },
-        {
-          r: baseRadius * 1.04,
-          rx: 0.25 + t * 0.3 + scrollTilt * 0.5,
-          ry: -0.6 + t * 0.5 - mouseX * 0.15,
-          rz: 0.85 - t * 0.25,
-          steps: 340,
-          ticks: 24,
-        },
-      ];
+      const now = performance.now();
 
-      for (const ring of rings) {
-        for (let i = 0; i < ring.steps; i++) {
-          const angle = (i / ring.steps) * Math.PI * 2;
-          const x = Math.cos(angle) * ring.r;
-          const y = Math.sin(angle) * ring.r;
-          const p = rotateXYZ(x, y, 0, ring.rx, ring.ry, ring.rz);
-          const proj = project3D(p.x, p.y, p.z, cx, cy, fov);
-
-          // Depth-based intensity: closer = brighter
-          const depthFactor = Math.max(
-            0.25,
-            Math.min(1, 0.72 - p.z / (baseRadius * 2.2))
-          );
-          plot(proj.px, proj.py, depthFactor);
-          plot(proj.px + 1, proj.py, depthFactor * 0.7);
-          plot(proj.px, proj.py + 1, depthFactor * 0.7);
-
-          // Degree tick marks
-          if (i % Math.floor(ring.steps / ring.ticks) === 0) {
-            const tx = Math.cos(angle) * (ring.r * 1.05);
-            const ty = Math.sin(angle) * (ring.r * 1.05);
-            const tp = rotateXYZ(tx, ty, 0, ring.rx, ring.ry, ring.rz);
-            const tProj = project3D(tp.x, tp.y, tp.z, cx, cy, fov);
-            plot(tProj.px, tProj.py, depthFactor * 0.9);
-          }
-        }
-      }
-
-      // 3. Drifting Pixel Starlight
-      for (const s of stars) {
+      for (const koi of kois) {
         if (!prefersReducedMotion) {
-          s.x += s.vx;
-          s.y += s.vy;
-          s.life += 1;
-          if (s.life > s.maxLife || s.y < 0 || s.x < 0 || s.x > 1) {
-            s.x = Math.random();
-            s.y = 0.95 + Math.random() * 0.05;
-            s.life = 0;
+          koi.retargetTimer--;
+
+          const margin = 50;
+          let isAttracted = false;
+
+          if (
+            koi.x < margin ||
+            koi.x > width - margin ||
+            koi.y < margin ||
+            koi.y > height - margin
+          ) {
+            const toCenter = Math.atan2(
+              height * 0.5 - koi.y,
+              width * 0.5 - koi.x
+            );
+            koi.targetAngle = toCenter + (Math.random() - 0.5) * 0.4;
+            koi.retargetTimer = 90;
+          } else if (
+            pointerX !== null &&
+            pointerY !== null &&
+            now < pointerActiveUntil
+          ) {
+            const dx = pointerX - koi.x;
+            const dy = pointerY - koi.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 18 && dist < 240) {
+              koi.targetAngle = Math.atan2(dy, dx);
+              isAttracted = true;
+            } else if (dist <= 18) {
+              koi.targetAngle = Math.atan2(dy, dx) + 1.25;
+            }
+          } else if (koi.retargetTimer <= 0) {
+            koi.targetAngle = koi.angle + (Math.random() - 0.5) * 1.3;
+            koi.retargetTimer = 110 + Math.floor(Math.random() * 150);
+          }
+
+          let diff = koi.targetAngle - koi.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+
+          const turnAmount = Math.abs(diff);
+          koi.angle += diff * koi.turnSpeed;
+
+          // Speed-responsive propulsion
+          const targetSpeed = isAttracted
+            ? koi.baseSpeed * 1.45
+            : koi.baseSpeed * (1 + Math.min(0.35, turnAmount * 0.25));
+          koi.speed += (targetSpeed - koi.speed) * 0.05;
+          koi.phase += 0.075 + (koi.speed - koi.baseSpeed) * 0.14;
+
+          koi.x += Math.cos(koi.angle) * koi.speed;
+          koi.y += Math.sin(koi.angle) * koi.speed;
+
+          // Update Verlet / follow-the-leader spine
+          koi.spine[0].x = koi.x;
+          koi.spine[0].y = koi.y;
+
+          for (let i = 1; i < SPINE_COUNT; i++) {
+            const prev = koi.spine[i - 1];
+            const curr = koi.spine[i];
+            const t = i / (SPINE_COUNT - 1);
+
+            const dx = curr.x - prev.x;
+            const dy = curr.y - prev.y;
+            let segAngle = Math.atan2(dy, dx);
+
+            // Subtle lateral swim undulation
+            const wave =
+              Math.sin(koi.phase - i * 0.36) * (0.015 + t * 0.055);
+            segAngle += wave;
+
+            curr.x = prev.x + Math.cos(segAngle) * koi.segLen;
+            curr.y = prev.y + Math.sin(segAngle) * koi.segLen;
+          }
+
+          if (frameCount % 52 === 0 && Math.random() < 0.65) {
+            const tail = koi.spine[SPINE_COUNT - 1];
+            ripples.push({
+              x: tail.x,
+              y: tail.y,
+              r: 3,
+              maxR: 24 + Math.random() * 14,
+              alpha: 0.5,
+            });
           }
         }
-        const fade = Math.sin((s.life / s.maxLife) * Math.PI);
-        plot(s.x * width, s.y * height, fade * 0.65);
+
+        // 1. Pond-floor cast shadow (drawn first, offset down-right)
+        for (let i = 0; i < SPINE_COUNT; i++) {
+          const t = i / (SPINE_COUNT - 1);
+          const radius =
+            t < 0.22
+              ? (4.2 + t * 11) * koi.scale
+              : Math.max(1.2, (7.0 * (1 - t) + 0.8) * koi.scale);
+          const seg = koi.spine[i];
+          drawDisc(seg.x + 8 * koi.scale, seg.y + 10 * koi.scale, radius * 0.9, 0.1);
+        }
+
+        // 2. Draw Koi body & fins
+        for (let i = 0; i < SPINE_COUNT; i++) {
+          const t = i / (SPINE_COUNT - 1);
+          const radius =
+            t < 0.22
+              ? (4.2 + t * 11) * koi.scale
+              : Math.max(1.2, (7.0 * (1 - t) + 0.8) * koi.scale);
+
+          const seg = koi.spine[i];
+          const prev = i > 0 ? koi.spine[i - 1] : seg;
+          const segAngle =
+            i > 0 ? Math.atan2(prev.y - seg.y, prev.x - seg.x) : koi.angle;
+
+          drawDisc(seg.x, seg.y, radius, koi.spots[i]);
+
+          // Pectoral fins at segment 4
+          if (i === 4) {
+            const finSpread = 1.05 + Math.sin(koi.phase * 0.85) * 0.18;
+            for (const side of [-1, 1]) {
+              const finAngle = segAngle + Math.PI + side * finSpread;
+              for (let f = 1; f <= 8; f++) {
+                const fx = seg.x + Math.cos(finAngle) * f * 1.5 * koi.scale;
+                const fy = seg.y + Math.sin(finAngle) * f * 1.5 * koi.scale;
+                drawDisc(fx, fy, (2.8 - f * 0.26) * koi.scale, 0.52);
+              }
+            }
+          }
+
+          // Flowing tail fin at the last segment
+          if (i === SPINE_COUNT - 1) {
+            const tailWave = Math.sin(koi.phase - i * 0.36) * 0.32;
+            for (const side of [-1, 1]) {
+              const tailAngle = segAngle + Math.PI + side * 0.42 + tailWave;
+              for (let f = 1; f <= 10; f++) {
+                const tx = seg.x + Math.cos(tailAngle) * f * 1.6 * koi.scale;
+                const ty = seg.y + Math.sin(tailAngle) * f * 1.6 * koi.scale;
+                drawDisc(tx, ty, (2.4 - f * 0.16) * koi.scale, 0.58);
+              }
+            }
+          }
+        }
       }
 
-      // 4. Bayer 4x4 Dithered Pixel Output
+      // Update & draw water ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        if (!prefersReducedMotion) {
+          rp.r += 0.24;
+          rp.alpha *= 0.985;
+        }
+        if (rp.r >= rp.maxR || rp.alpha < 0.05) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        const steps = Math.floor(rp.r * 5);
+        for (let s = 0; s < steps; s++) {
+          const a = (s / steps) * Math.PI * 2;
+          plot(rp.x + Math.cos(a) * rp.r, rp.y + Math.sin(a) * rp.r, rp.alpha);
+        }
+      }
+
+      // Bayer 4x4 Dithered Pixel Output
       const img = ctx.createImageData(width, height);
       const data = img.data;
       const r = isDark ? 240 : 26;
       const g = isDark ? 240 : 28;
       const b = isDark ? 242 : 28;
-      const maxAlpha = isDark ? 64 : 52; // Clear stoic presence
+      const maxAlpha = isDark ? 58 : 48;
 
       for (let y = 0; y < height; y++) {
         const bayerRow = BAYER_4X4[y & 3];
@@ -283,8 +395,7 @@ export default function StoicPixelBackground() {
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("click", onClick);
       themeObserver.disconnect();
     };
   }, []);

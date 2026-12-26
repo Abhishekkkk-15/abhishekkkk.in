@@ -152,7 +152,7 @@ export default function MinimalTheme({
   const starsAccumulated = githubData?.starsAccumulated || "180 ★";
 
   return (
-    <div className="w-full min-h-screen bg-[#f9f9f9] dark:bg-[#0d0d0e] text-[#1a1c1c] dark:text-[#f0f0f2] font-sans antialiased selection:bg-[#1a1c1c] selection:text-[#f9f9f9] dark:selection:bg-[#f0f0f2] dark:selection:text-[#0d0d0e] transition-colors duration-200">
+    <div className="w-full min-h-screen text-[#1a1c1c] dark:text-[#f0f0f2] font-sans antialiased selection:bg-[#1a1c1c] selection:text-[#f9f9f9] dark:selection:bg-[#f0f0f2] dark:selection:text-[#0d0d0e] transition-colors duration-200">
       
       {/* FIXED MINIMAL HEADER (Transitions to a more compact bar on scroll) */}
       <header
