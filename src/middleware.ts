@@ -20,9 +20,9 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // Redirect /resume and /cv to /resume.pdf
-  if (pathname === "/resume" || pathname === "/cv") {
-    return NextResponse.redirect(new URL("/resume.pdf", req.url));
+  // Redirect /cv to /resume
+  if (pathname === "/cv") {
+    return NextResponse.redirect(new URL("/resume", req.url));
   }
 
   // Redirect root /admin to /admin/editor or /admin/login

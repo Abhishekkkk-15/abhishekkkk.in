@@ -311,7 +311,7 @@ export default function MinimalTheme({
                 <span className="text-[#dadada] dark:text-[#26262a] select-none">/</span>
                 <a
                   className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors"
-                  href={profile?.resumeUrl || "/resume.pdf"}
+                  href="/resume"
                   rel="noreferrer"
                   target="_blank"
                 >
@@ -640,7 +640,7 @@ export default function MinimalTheme({
                 email ↗
               </a>
             )}
-            <a className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors" href={profile?.resumeUrl || "/resume.pdf"} target="_blank">
+            <a className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors" href="/resume">
               resume ↗
             </a>
             {profile?.socials?.github && (
