@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { IPortfolioData } from "@/models/Portfolio";
 import type { FormattedGithubData } from "@/lib/github";
-import { Sun, Moon, ArrowUpRight, GitCommit, CheckCircle2 } from "lucide-react";
+import { Sun, Moon, ArrowUpRight, GitCommit, CheckCircle2, PenLine, Clock, FileText, Menu, X } from "lucide-react";
 import { useModeAnimation, ThemeAnimationType } from "react-theme-switch-animation";
 
 export default function MinimalTheme({
@@ -16,6 +16,19 @@ export default function MinimalTheme({
 }) {
   const [mounted, setMounted] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [menuOpen]);
   const [expandedProjects, setExpandedProjects] = useState(false);
 
   const { ref: themeToggleRef, toggleSwitchTheme, isDarkMode } = useModeAnimation({
@@ -154,33 +167,92 @@ export default function MinimalTheme({
   return (
     <div className="w-full min-h-screen text-[#1a1c1c] dark:text-[#f0f0f2] font-sans antialiased selection:bg-[#1a1c1c] selection:text-[#f9f9f9] dark:selection:bg-[#f0f0f2] dark:selection:text-[#0d0d0e] transition-colors duration-200">
       
-      {/* FLOATING THEME SWITCHER */}
-      <button
-        ref={themeToggleRef as any}
-        id="theme-toggle"
-        type="button"
-        onClick={toggleSwitchTheme}
-        aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-        title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-        className="fixed bottom-5 right-5 z-50 w-9 h-9 rounded-full bg-[#f9f9f9]/85 dark:bg-[#0d0d0e]/85 backdrop-blur-md border border-[#E5E5E5] dark:border-[#26262a] shadow-sm flex items-center justify-center text-[#1a1c1c] dark:text-[#f0f0f2] hover:bg-[#f3f3f4] dark:hover:bg-[#1e1e22] transition-all duration-300 cursor-pointer overflow-hidden"
+      {/* FLOATING COLLAPSIBLE VERTICAL PILL MENU (SINGLE UNIFIED CAPSULE) */}
+      <motion.div
+        ref={menuRef}
+        layout
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed bottom-5 right-5 z-50 w-10 flex flex-col items-center p-1 rounded-full bg-[#f9f9f9]/90 dark:bg-[#141416]/90 backdrop-blur-xl border border-[#E5E5E5] dark:border-[#26262a] shadow-lg overflow-hidden"
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={isDarkMode ? "dark" : "light"}
-            initial={{ opacity: 0, rotate: -40, scale: 0.75 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, rotate: 40, scale: 0.75 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="flex items-center justify-center"
-          >
-            {mounted && isDarkMode ? (
-              <Sun size={15} className="text-[#f0f0f2]" />
-            ) : (
-              <Moon size={15} className="text-[#1a1c1c]" />
-            )}
-          </motion.div>
+        <AnimatePresence initial={false}>
+          {menuOpen && (
+            <motion.div
+              key="menu-items"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-center gap-1 pt-1 overflow-hidden"
+            >
+              <motion.a
+                href="/blogs"
+                title="writing"
+                aria-label="writing"
+                whileHover={{ scale: 1.15 }}
+                whileTap={{ scale: 0.92 }}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#5e5e5e] dark:text-[#9e9ea6] hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] hover:bg-[#ececef] dark:hover:bg-[#222226] transition-colors"
+              >
+                <PenLine size={14} />
+              </motion.a>
+              <motion.a
+                href="/now"
+                title="now"
+                aria-label="now"
+                whileHover={{ scale: 1.15 }}
+                whileTap={{ scale: 0.92 }}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#5e5e5e] dark:text-[#9e9ea6] hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] hover:bg-[#ececef] dark:hover:bg-[#222226] transition-colors"
+              >
+                <Clock size={14} />
+              </motion.a>
+              <motion.a
+                href="/resume"
+                title="resume"
+                aria-label="resume"
+                whileHover={{ scale: 1.15 }}
+                whileTap={{ scale: 0.92 }}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#5e5e5e] dark:text-[#9e9ea6] hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] hover:bg-[#ececef] dark:hover:bg-[#222226] transition-colors"
+              >
+                <FileText size={14} />
+              </motion.a>
+              <div className="my-0.5 w-4 h-px bg-[#E5E5E5] dark:bg-[#26262a]" />
+              <motion.button
+                ref={themeToggleRef as any}
+                id="theme-toggle"
+                type="button"
+                onClick={toggleSwitchTheme}
+                whileHover={{ scale: 1.15 }}
+                whileTap={{ scale: 0.92 }}
+                title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+                aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#1a1c1c] dark:text-[#f0f0f2] hover:bg-[#ececef] dark:hover:bg-[#222226] transition-colors cursor-pointer"
+              >
+                {mounted && isDarkMode ? <Sun size={14} /> : <Moon size={14} />}
+              </motion.button>
+              <div className="my-0.5 w-4 h-px bg-[#E5E5E5] dark:bg-[#26262a]" />
+            </motion.div>
+          )}
         </AnimatePresence>
-      </button>
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          className="w-8 h-8 rounded-full flex items-center justify-center text-[#1a1c1c] dark:text-[#f0f0f2] hover:bg-[#ececef] dark:hover:bg-[#222226] transition-colors cursor-pointer"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={menuOpen ? "close" : "open"}
+              initial={{ opacity: 0, rotate: -45, scale: 0.8 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={{ opacity: 0, rotate: 45, scale: 0.8 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="flex items-center justify-center"
+            >
+              {menuOpen ? <X size={15} /> : <Menu size={15} />}
+            </motion.span>
+          </AnimatePresence>
+        </button>
+      </motion.div>
 
       {/* MAIN CONTAINER (Constrained to 680px editorial mono layout) */}
       <main className="w-full pt-8 min-h-[calc(100vh-140px)]" id="hero">
@@ -285,20 +357,6 @@ export default function MinimalTheme({
                   target="_blank"
                 >
                   resume ↗
-                </a>
-                <span className="text-[#dadada] dark:text-[#26262a] select-none">/</span>
-                <a
-                  className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors"
-                  href="/blogs"
-                >
-                  writing ↗
-                </a>
-                <span className="text-[#dadada] dark:text-[#26262a] select-none">/</span>
-                <a
-                  className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors"
-                  href="/now"
-                >
-                  now ↗
                 </a>
               </div>
             </section>
@@ -539,7 +597,7 @@ export default function MinimalTheme({
               {/* Projects List */}
               <div className="flex flex-col divide-y divide-[#EEEEEE] dark:divide-[#26262a] gap-6">
                 {visibleProjects.map((proj, pIdx) => (
-                  <div key={proj.title || pIdx} className={pIdx > 0 ? "pt-6 flex flex-col gap-2" : "flex flex-col gap-2"}>
+                  <div key={proj.title || pIdx} className={pIdx > 0 ? "pt-6 pb-6 flex flex-col gap-2" : "pb-6 flex flex-col gap-2"}>
                     <div className="flex flex-wrap items-baseline gap-x-2">
                       <h3 className="font-serif text-[1.125rem] font-semibold text-[#1a1c1c] dark:text-[#f0f0f2] lowercase">
                         {proj.title}
@@ -625,6 +683,12 @@ export default function MinimalTheme({
             )}
             <a className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors" href="/resume">
               resume ↗
+            </a>
+            <a className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors" href="/blogs">
+              writing ↗
+            </a>
+            <a className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors" href="/now">
+              now ↗
             </a>
             {profile?.socials?.github && (
               <a className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors" href={profile.socials.github} target="_blank">
