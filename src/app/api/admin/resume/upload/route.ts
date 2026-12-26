@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { verifySessionToken, AUTH_COOKIE_NAME } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { ResumeAsset } from "@/models/ResumeAsset";
-import { updatePortfolioData } from "@/lib/portfolioService";
+import { getPortfolioData, updatePortfolioData } from "@/lib/portfolioService";
 
 export const dynamic = "force-dynamic";
 
@@ -93,10 +93,12 @@ export async function POST(req: NextRequest) {
     const timestamp = Date.now();
     const newResumeUrl = `/api/resume?v=${timestamp}`;
 
+    const currentPortfolio = await getPortfolioData();
     await updatePortfolioData({
       profile: {
+        ...currentPortfolio.profile,
         resumeUrl: newResumeUrl,
-      } as any,
+      },
     });
 
     revalidatePath("/");
