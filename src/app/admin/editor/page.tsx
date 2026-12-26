@@ -25,11 +25,13 @@ import {
   ArrowDown,
   X,
   Edit3,
+  FileText,
 } from "lucide-react";
+import AdminBlogManager from "@/components/AdminBlogManager";
 import type { IPortfolioData } from "@/models/Portfolio";
 import { useModeAnimation, ThemeAnimationType } from "react-theme-switch-animation";
 
-type TabKey = "profile" | "experience" | "projects" | "activity" | "security";
+type TabKey = "profile" | "experience" | "projects" | "blogs" | "activity" | "security";
 
 export default function EditorPage() {
   const router = useRouter();
@@ -291,6 +293,7 @@ export default function EditorPage() {
     { id: "profile", label: "profile & bio", icon: User },
     { id: "experience", label: "trajectory", icon: Briefcase },
     { id: "projects", label: "projects & engines", icon: FolderGit2 },
+    { id: "blogs", label: "blogs", icon: FileText },
     { id: "activity", label: "github activity", icon: GitCommit },
     { id: "security", label: "security", icon: ShieldCheck },
   ];
@@ -1408,6 +1411,8 @@ export default function EditorPage() {
             </div>
           </div>
         )}
+
+        {activeTab === "blogs" && <AdminBlogManager />}
 
       </main>
       </div>

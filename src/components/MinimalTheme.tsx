@@ -291,6 +291,13 @@ export default function MinimalTheme({
                 >
                   resume ↗
                 </a>
+                <span className="text-[#dadada] dark:text-[#26262a] select-none">/</span>
+                <a
+                  className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors"
+                  href="/blogs"
+                >
+                  writing ↗
+                </a>
               </div>
             </section>
 
