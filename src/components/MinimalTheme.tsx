@@ -184,7 +184,12 @@ export default function MinimalTheme({
 
       {/* MAIN CONTAINER (Constrained to 680px editorial mono layout) */}
       <main className="w-full pt-8 min-h-[calc(100vh-140px)]" id="hero">
-        <div className="max-w-[680px] mx-auto px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-[680px] mx-auto px-6"
+        >
           <div className="flex flex-col w-full pb-16">
 
             {/* BIO / HERO SECTION */}
@@ -597,7 +602,7 @@ export default function MinimalTheme({
             </section>
 
           </div>
-        </div>
+        </motion.div>
       </main>
 
       {/* FOOTER (680px constrained) */}
