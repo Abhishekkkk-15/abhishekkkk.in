@@ -17,6 +17,7 @@ export default function MinimalTheme({
   const [mounted, setMounted] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -303,12 +304,18 @@ export default function MinimalTheme({
               {/* Quick Contact Strip */}
               <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#5e5e5e] dark:text-[#9e9ea6] pt-1">
                 {profile?.email && (
-                  <a
-                    className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors"
-                    href={`mailto:${profile.email}`}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(profile.email);
+                      setCopiedEmail(true);
+                      setTimeout(() => setCopiedEmail(false), 1500);
+                    }}
+                    title={`Copy ${profile.email}`}
+                    className="hover:text-[#1a1c1c] dark:hover:text-[#f0f0f2] transition-colors cursor-pointer"
                   >
-                    mail
-                  </a>
+                    {copiedEmail ? "copied ✓" : "mail"}
+                  </button>
                 )}
                 {profile?.socials?.twitter && (
                   <>
