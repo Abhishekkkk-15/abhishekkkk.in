@@ -8,6 +8,37 @@ export const dynamic = "force-dynamic";
 const BOT_REGEX =
   /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|lighthouse|headless/i;
 
+function normalizeSource(refParam: string, referrer: string, host: string): string {
+  const param = refParam.trim().toLowerCase();
+  if (param) {
+    if (param.includes("resume") || param.includes("cv")) return "Resume";
+    if (param.includes("github")) return "GitHub";
+    if (param.includes("linkedin")) return "LinkedIn";
+    if (param === "x" || param.includes("twitter")) return "X / Twitter";
+    if (param.includes("google")) return "Google";
+    return param.charAt(0).toUpperCase() + param.slice(1);
+  }
+
+  if (!referrer) return "Direct";
+  try {
+    const refHost = new URL(referrer).hostname.replace(/^www\./, "").toLowerCase();
+    if (!refHost || (host && refHost === host.replace(/^www\./, "").toLowerCase())) {
+      return "Direct";
+    }
+    if (refHost.includes("google.")) return "Google";
+    if (refHost.includes("github.com")) return "GitHub";
+    if (refHost.includes("linkedin.com") || refHost === "lnkd.in") return "LinkedIn";
+    if (refHost === "t.co" || refHost.includes("x.com") || refHost.includes("twitter.com")) {
+      return "X / Twitter";
+    }
+    if (refHost.includes("bing.com")) return "Bing";
+    if (refHost.includes("duckduckgo.com")) return "DuckDuckGo";
+    return refHost;
+  } catch {
+    return "Direct";
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const ua = req.headers.get("user-agent") || "";
@@ -75,6 +106,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const source = normalizeSource(
+      typeof body.refParam === "string" ? body.refParam : "",
+      typeof body.referrer === "string" ? body.referrer : "",
+      req.headers.get("host") || ""
+    );
+
     await Visitor.findOneAndUpdate(
       { visitorHash },
       {
@@ -82,6 +119,7 @@ export async function POST(req: NextRequest) {
           city: city || "Local / Unknown",
           country: country || "",
           lastPath,
+          source,
           lastVisitedAt: new Date(),
         },
         $inc: { visitCount: 1 },

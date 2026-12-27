@@ -7,10 +7,12 @@ interface AnalyticsData {
   totalUnique: number;
   activeToday: number;
   topCities: Array<{ city: string; country: string; count: number }>;
+  topSources?: Array<{ source: string; count: number }>;
   recent: Array<{
     city: string;
     country: string;
     lastPath: string;
+    source?: string;
     visitCount: number;
     lastVisitedAt: string;
   }>;
@@ -110,6 +112,26 @@ export default function AdminAnalyticsTab() {
             </div>
           )}
 
+          {/* Top Sources */}
+          {data.topSources && data.topSources.length > 0 && (
+            <div>
+              <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-3">
+                Top Sources
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {data.topSources.map((s, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 text-xs font-mono inline-flex items-center gap-1.5"
+                  >
+                    <span>{s.source}</span>
+                    <span className="text-zinc-400">({s.count})</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Recent Visitors */}
           <div>
             <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-3">
@@ -133,6 +155,11 @@ export default function AdminAnalyticsTab() {
                       <span className="font-mono text-zinc-400 truncate">
                         {v.lastPath}
                       </span>
+                      {v.source && (
+                        <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 shrink-0">
+                          {v.source}
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-3 shrink-0 font-mono text-zinc-500">
                       <span>{v.visitCount}x</span>

@@ -5,6 +5,7 @@ export interface IVisitor extends Document {
   city: string;
   country: string;
   lastPath: string;
+  source: string;
   visitCount: number;
   lastVisitedAt: Date;
 }
@@ -15,6 +16,7 @@ const VisitorSchema = new Schema<IVisitor>(
     city: { type: String, default: "Unknown" },
     country: { type: String, default: "" },
     lastPath: { type: String, default: "/" },
+    source: { type: String, default: "Direct" },
     visitCount: { type: Number, default: 1 },
     lastVisitedAt: { type: Date, default: Date.now, index: true },
   },

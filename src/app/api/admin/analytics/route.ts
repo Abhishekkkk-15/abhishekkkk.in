@@ -28,11 +28,17 @@ export async function GET(req: NextRequest) {
     const recent = await Visitor.find()
       .sort({ lastVisitedAt: -1 })
       .limit(50)
-      .select("city country lastPath visitCount lastVisitedAt -_id")
+      .select("city country lastPath source visitCount lastVisitedAt -_id")
       .lean();
 
     const topCities = await Visitor.aggregate([
       { $group: { _id: { city: "$city", country: "$country" }, count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: 6 },
+    ]);
+
+    const topSources = await Visitor.aggregate([
+      { $group: { _id: { $ifNull: ["$source", "Direct"] }, count: { $sum: 1 } } },
       { $sort: { count: -1 } },
       { $limit: 6 },
     ]);
@@ -45,6 +51,10 @@ export async function GET(req: NextRequest) {
         city: c._id.city || "Unknown",
         country: c._id.country || "",
         count: c.count,
+      })),
+      topSources: topSources.map((s) => ({
+        source: s._id || "Direct",
+        count: s.count,
       })),
     });
   } catch (err: any) {
