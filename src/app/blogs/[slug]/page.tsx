@@ -27,6 +27,9 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.excerpt || undefined,
+    alternates: {
+      canonical: `/blogs/${params.slug}`,
+    },
     openGraph: {
       type: "article",
       title: post.title,
@@ -67,8 +70,33 @@ export default async function BlogPostPage({
     notFound();
   }
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt || undefined,
+    datePublished: post.createdAt
+      ? new Date(post.createdAt).toISOString()
+      : undefined,
+    dateModified: post.updatedAt
+      ? new Date(post.updatedAt).toISOString()
+      : undefined,
+    image: post.coverImage
+      ? `https://abhishekkkk.in${post.coverImage}`
+      : undefined,
+    author: {
+      "@type": "Person",
+      name: "Abhishek Jangid",
+      url: "https://abhishekkkk.in",
+    },
+  };
+
   return (
     <main className="min-h-screen py-12 px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <article className="max-w-[680px] mx-auto">
         <div className="flex items-center justify-between mb-10 text-xs font-mono text-[#5e5e5e] dark:text-[#9e9ea6]">
           <Link

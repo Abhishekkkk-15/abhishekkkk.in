@@ -6,6 +6,9 @@ import { BlogPost } from "@/models/BlogPost";
 export const metadata: Metadata = {
   title: "Writing",
   description: "Notes, architecture, and thoughts on systems and AI.",
+  alternates: {
+    canonical: "/blogs",
+  },
 };
 
 export const dynamic = "force-dynamic";

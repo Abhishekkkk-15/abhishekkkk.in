@@ -8,6 +8,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Now",
   description: "What I'm currently building, reading, and focused on.",
+  alternates: {
+    canonical: "/now",
+  },
 };
 
 export default async function NowRoutePage() {
